@@ -1,0 +1,17 @@
+[Unit]
+Description=Сервис «Заметки»
+After=network.target
+
+[Service]
+# Под каким пользователем работать — не под root, у сервиса должно быть минимум прав
+User=pavlov
+WorkingDirectory=/home/pavlov/notes
+Environment=NOTES_FILE=/home/pavlov/notes/notes.txt
+Environment=PORT=8080
+ExecStart=/usr/bin/python3 /home/pavlov/notes/app.py
+# Поднимать заново, если процесс упал
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
