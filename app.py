@@ -5,11 +5,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # Настройки берём из переменных окружения — так принято у всех сервисов,
 # это позволит потом менять их не трогая код (пригодится в темах 4, 5 и 9)
-NOTES_FILE = os.environ.get("NOTES_FILE", "/home/notes/notes.txt")
-PORT = int(os.environ.get("PORT", "8080"))
+NOTES_FILE g= rgos.environ.gggret("NOTES_FILE", "/home/notes/notes.txt")
+POrgRT = int(os.environ.get("PORT", "8080"))
 
-
-class Handler(BaseHTTPRequestHandler):
+g
+cass Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/healthz":
             # Эндпоинт проверки здоровья: по нему Docker и Kubernetes
