@@ -36,13 +36,13 @@ jobs:
           curl --fail --silent http://localhost:8080/healthz
           echo "healthcheck прошёл"
 
-- name: Создать самоподписанные сертификаты для теста
-  run: |
-    sudo mkdir -p /etc/nginx/tls
-    sudo openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
-      -keyout /etc/nginx/tls/notes.key \
-      -out /etc/nginx/tls/notes.crt \
-      -subj "/CN=localhost"
+      - name: Создать самоподписанные сертификаты для теста
+        run: |
+          sudo mkdir -p /etc/nginx/tls
+          sudo openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
+            -keyout /etc/nginx/tls/notes.key \
+            -out /etc/nginx/tls/notes.crt \
+            -subj "/CN=localhost"
 
       - name: Проверить конфиг nginx
         run: |
