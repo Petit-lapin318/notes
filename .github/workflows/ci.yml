@@ -1,0 +1,43 @@
+name: CI
+
+# Когда запускать: при отправке в main и при любом Pull Request в main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Скачать код репозитория на runner
+      - uses: actions/checkout@v4
+
+      - name: Установить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Самый дешёвый шаг — проверка синтаксиса. Идёт первым: fail fast
+      - name: Проверить синтаксис приложения
+        run: python -m py_compile app.py
+
+      - name: Проверить стиль кода
+        run: |
+          pip install ruff
+          ruff check app.py
+
+      # Настоящий тест: поднимаем сервис и проверяем, что он отвечает
+      - name: Проверить, что сервис отвечает
+        run: |
+          PORT=8080 python app.py &
+          sleep 2
+          curl --fail --silent http://localhost:8080/healthz
+          echo "healthcheck прошёл"
+
+      - name: Проверить конфиг nginx
+        run: |
+          sudo apt-get update && sudo apt-get install -y nginx
+          sudo cp deploy/notes.conf /etc/nginx/conf.d/
+          sudo nginx -t
