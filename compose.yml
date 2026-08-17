@@ -1,0 +1,52 @@
+services:
+  notes:
+    build: .                     # собрать образ из Dockerfile в этом каталоге
+    image: notes:1.0
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      NOTES_FILE: /data/notes.txt
+    volumes:
+      - notes-data:/data         # заметки переживут пересоздание контейнера
+    # Порт наружу не публикуем: снаружи к приложению ходит только nginx
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+  nginx:
+    image: nginx:1.27.3
+    restart: unless-stopped
+    ports:
+      - "8080:80"                # наружу торчит только nginx
+    volumes:
+      - ./deploy/notes-docker.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      notes:
+        condition: service_healthy   # ждать не запуска, а готовности
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: notes_dev_password   # так делать нельзя, чиним в теме 9
+      POSTGRES_DB: notes
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes"]
+      interval: 10s
+      retries: 5
+
+volumes:
+  notes-data:
+  db-data:
