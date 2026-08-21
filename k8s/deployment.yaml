@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes
+  labels:
+    app: notes
+spec:
+  replicas: 3                    # три копии приложения
+  selector:
+    matchLabels:
+      app: notes                 # по этой метке Deployment находит свои поды
+  template:
+    metadata:
+      labels:
+        app: notes               # метка, которую получат поды — должна совпадать с selector
+    spec:
+      containers:
+        - name: notes
+          image: notes:1.0
+          imagePullPolicy: IfNotPresent   # не лезть в интернет за локально собранным образом
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: notes-config
+            - secretRef:
+                name: notes-secret
+          env:
+            - name: PORT
+              value: "8080"
+            - name: NOTES_FILE
+              value: /data/notes.txt
+
+          # Сколько ресурсов нужно и сколько максимум можно
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+          # Приложение живо? Не отвечает — перезапустить контейнер
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          # Готово принимать трафик? Не готово — убрать из балансировки
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}          # временный каталог; переживёт перезапуск контейнера, но не пода

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes
+spec:
+  type: ClusterIP
+  selector:
+    app: notes                  # трафик пойдёт в поды с этой меткой
+  ports:
+    - port: 8080                # порт самого сервиса
+      targetPort: 8080          # порт внутри пода
